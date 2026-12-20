@@ -13,8 +13,9 @@ public class Parametres {
     private final int taillePlateau;   // 9 -> 9x9 (81 cases), 11 -> 11x11 (121 cases)
     private final int nbJoueurs;
     private final int nbMurs;
+    private final int nbJoueursOrdinateur;
 
-    public Parametres(ModeDeJeu modeDeJeu, int taillePlateau, int nbJoueurs, int nbMurs) {
+    public Parametres(ModeDeJeu modeDeJeu, int taillePlateau, int nbJoueurs, int nbMurs, int nbJoueursOrdinateur) {
         verifier(taillePlateau, TAILLES_VALIDES, "taille du plateau");
         verifier(nbJoueurs, NB_JOUEURS_VALIDES, "nombre de joueurs");
         verifier(nbMurs, NB_MURS_VALIDES, "nombre de murs");
@@ -22,11 +23,12 @@ public class Parametres {
         this.taillePlateau = taillePlateau;
         this.nbJoueurs = nbJoueurs;
         this.nbMurs = nbMurs;
+        this.nbJoueursOrdinateur = nbJoueursOrdinateur;
     }
 
     /** Valeurs par défaut : classique, 9x9, 2 joueurs, 10 murs. */
     public Parametres() {
-        this(ModeDeJeu.CLASSIQUE, 9, 2, 10);
+        this(ModeDeJeu.CLASSIQUE, 9, 2, 10, 0);
     }
 
     // --- Valeurs calculées (pas stockées, donc toujours cohérentes) ---
@@ -51,9 +53,10 @@ public class Parametres {
     // --- Getters ---
 
     public ModeDeJeu getModeDeJeu() { return modeDeJeu; }
-    public int getTaillePlateau()   { return taillePlateau; }
-    public int getNbJoueurs()       { return nbJoueurs; }
-    public int getNbMurs()          { return nbMurs; }
+    public int getTaillePlateau() { return taillePlateau; }
+    public int getNbJoueurs() { return nbJoueurs; }
+    public int getNbMurs() { return nbMurs; }
+    public int getNbJoueursOrdinateur() { return nbJoueursOrdinateur; }
 
     private static void verifier(int valeur, int[] valides, String nom) {
         for (int v : valides) {

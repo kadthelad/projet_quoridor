@@ -1,14 +1,11 @@
 package quoridor;
 
-import quoridor.model.jeu.Parametres;
-import quoridor.model.jeu.Plateau;
+import quoridor.controller.QuoridorController;
+import quoridor.view.Ecran.EcranMainMenu;
 
 public class Main {
-
     public static void main(String[] args) {
-        Parametres p = new Parametres();
-        Plateau plateau = new Plateau(p);
-        System.out.println("Plateau " + p.getTaillePlateau() + "x" + p.getTaillePlateau()
-                + " : " + plateau.getM_graphe().getSommets().size() + " sommets");
+        QuoridorController qc = new QuoridorController();
+        qc.setFenetre(new EcranMainMenu(qc));
     }
 }
