@@ -2,7 +2,7 @@
 <project version="4">
   <component name="ProjectModuleManager">
     <modules>
-      <module fileurl="file://$PROJECT_DIR$/a31-quoridor.iml" filepath="$PROJECT_DIR$/a31-quoridor.iml" />
+      <module fileurl="file://$PROJECT_DIR$/A31_QUORIDOR.iml" filepath="$PROJECT_DIR$/A31_QUORIDOR.iml" />
     </modules>
   </component>
 </project>
