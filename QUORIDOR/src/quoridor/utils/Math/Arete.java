@@ -26,4 +26,15 @@ public class Arete {
         if (!(o instanceof Arete e)) return false;
         return (a.equals(e.a) && b.equals(e.b)) || (a.equals(e.b) && b.equals(e.a));
     }
+
+    /** Doit rester cohérent avec equals : la somme ne dépend pas du sens de l'arête. */
+    @Override
+    public int hashCode() {
+        return a.hashCode() + b.hashCode();
+    }
+
+    @Override
+    public String toString() {
+        return "Arete(" + a.getId() + " - " + b.getId() + ")";
+    }
 }

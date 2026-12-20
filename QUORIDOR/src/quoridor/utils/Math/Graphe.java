@@ -120,9 +120,77 @@ public class Graphe {
         return !plusCourtChemin(depart, arrivee).isEmpty();
     }
 
+    /**
+     * Plus court chemin (BFS) entre depart et le plus proche des sommets de la liste arrivees.
+     * Un seul parcours suffit : on s'arrête dès qu'on tombe sur un sommet de la liste.
+     * @return le chemin (depart inclus), ou une liste vide si aucun sommet de la liste n'est atteignable
+     */
+    public List<Sommet> plusCourtCheminVersListe(Sommet depart, List<Sommet> arrivees) {
+        if (!contient(depart) || arrivees == null || arrivees.isEmpty()) return List.of();
+
+        Map<Sommet, Sommet> parent = new HashMap<>();
+        Deque<Sommet> file = new ArrayDeque<>();
+        parent.put(depart, null);
+        file.add(depart);
+        Sommet trouve = null;
+
+        while (!file.isEmpty()) {
+            Sommet courant = file.poll();
+            if (arrivees.contains(courant)) {
+                trouve = courant;
+                break;
+            }
+            for (Sommet v : voisins(courant)) {
+                if (!parent.containsKey(v)) {
+                    parent.put(v, courant);
+                    file.add(v);
+                }
+            }
+        }
+
+        if (trouve == null) return List.of();
+
+        LinkedList<Sommet> chemin = new LinkedList<>();
+        for (Sommet s = trouve; s != null; s = parent.get(s)) {
+            chemin.addFirst(s);
+        }
+        return chemin;
+    }
+
+    /**
+     * Distance (en nombre d'arêtes) entre depart et le plus proche sommet de la liste arrivees.
+     * @return la distance, ou -1 s'il n'y a aucun chemin
+     */
+    public int distanceVersListe(Sommet depart, List<Sommet> arrivees) {
+        List<Sommet> chemin = plusCourtCheminVersListe(depart, arrivees);
+        if (chemin.isEmpty()) return -1;
+        return chemin.size() - 1;
+    }
+
+    /** @return true si on peut aller de n'importe quel sommet à n'importe quel autre (aucune zone fermée). */
+    public boolean estConnexe() {
+        if (m_adjacence.isEmpty()) return true;
+
+        Sommet depart = m_adjacence.keySet().iterator().next();
+        Set<Sommet> visites = new HashSet<>();
+        Deque<Sommet> file = new ArrayDeque<>();
+        visites.add(depart);
+        file.add(depart);
+        while (!file.isEmpty()) {
+            Sommet courant = file.poll();
+            for (Sommet v : voisins(courant)) {
+                if (visites.add(v)) file.add(v);   // add renvoie false si déjà visité
+            }
+        }
+        return visites.size() == m_adjacence.size();
+    }
+
     // --- Utilitaire : grille ---
 
     public static Graphe creerGrille(int taille) {
+        if (taille < 2) {
+            throw new IllegalArgumentException("Une grille doit faire au moins 2x2 (taille reçue : " + taille + ")");
+        }
         Graphe g = new Graphe();
         for (int i = 0; i < taille * taille; i++) {
             g.ajouterSommet(new Sommet(i));
