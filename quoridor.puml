@@ -10,14 +10,19 @@ class Main
 
 package controller
 {
-    class QuoridorController
+    class QuoridorController <<Observer>>
     {
         + <<create>> QuoridorController()
         + setFenetre(fenetre : EcranMainMenu)
+        + getPartie() : Partie
         + lancerPartie(parametres : Parametres)
+        + creerApercuPacman(parametres : Parametres, mursAleatoires : Boolean) : PartiePacman
+        + demarrerPartiePacman(partie : PartiePacman)
         + clicCase(ligne : Integer, colonne : Integer)
         + clicMur(ligne : Integer, colonne : Integer, horizontal : Boolean)
         + recommencer()
+        + retourMenu()
+        + joueurActifChange(idJoueur : Integer)
     }
 }
 
@@ -45,34 +50,47 @@ package model
 
         class Parametres
         {
-            - m_taille_plateau : Integer
-            - m_nb_joueurs : Integer
-            - m_nb_murs : Integer
-            - m_contre_ordinateur : Boolean
+            - modeDeJeu : ModeDeJeu
+            - taillePlateau : Integer
+            - nbJoueurs : Integer
+            - nbMurs : Integer
+            - nbJoueursOrdinateur : Integer
             + <<create>> Parametres()
-            + <<create>> Parametres(mode : ModeDeJeu, taille : Integer, nbJoueurs : Integer, nbMurs : Integer, contreOrdinateur : Boolean)
+            + <<create>> Parametres(mode : ModeDeJeu, taille : Integer, nbJoueurs : Integer, nbMurs : Integer, nbJoueursOrdinateur : Integer)
             + estModePacMan() : Boolean
+            + getNbPions() : Integer
+            + getNbPacGommes() : Integer
             + getTaillePlateau() : Integer
             + getNbJoueurs() : Integer
             + getNbMurs() : Integer
-            + estContreOrdinateur() : Boolean
+            + getNbJoueursOrdinateur() : Integer
         }
+        Parametres +-- ModeDeJeu
 
         abstract class Partie <<abstract>>
         {
+            # m_parametres : Parametres
+            # m_plateau : Plateau
+            # m_joueurs : Joueur[*]
+            - m_observers : QuoridorObserver[*]
             - m_indice_joueur_courant : Integer
             - m_terminee : Boolean
-            + <<create>> Partie(parametres : Parametres)
+            # <<create>> Partie(parametres : Parametres)
             + addObserver(observer : QuoridorObserver)
             + removeObserver(observer : QuoridorObserver)
+            + getPlateau() : Plateau
+            + getJoueurs() : Joueur[*]
+            + getJoueurCourant() : Joueur
+            + estTerminee() : Boolean
             + commencerPartie()
             + deplacerPion(destination : Integer) : Boolean
             + poserMur(ligne : Integer, colonne : Integer, horizontal : Boolean) : Boolean
-            + getJoueurCourant() : Joueur
-            + estTerminee() : Boolean
+            + jouerTourOrdinateur()
+            + destinationsPossibles(joueur : Joueur) : Sommet[*]
             # terminerTour()
             # {abstract} actionsFinDeTour()
             # {abstract} verifierFinDePartie() : Boolean
+            # determinerVainqueur() : String
         }
 
         class PartieQuoridor extends Partie
@@ -84,42 +102,63 @@ package model
 
         class PartiePacman extends Partie
         {
-            - m_position_pacman : Integer
-            - m_positions_pac_gommes : Integer[*]
+            - m_positions_pac_gommes : Sommet[*]
+            - m_positions_depart : Map<Integer, Sommet>
             - m_nb_vies_pacman : Integer
             - m_nb_gommes_prises : Integer
+            - m_nb_gommes_total : Integer
             - m_nb_pacman_touche : Integer
-            + <<create>> PartiePacman(parametres : Parametres)
+            + <<create>> PartiePacman(parametres : Parametres, mursAleatoires : Boolean)
+            + destinationsPossibles(joueur : Joueur) : Sommet[*]
+            + getPacman() : Joueur
+            + getFantomes() : Joueur[*]
+            + getPositionsPacGommes() : Sommet[*]
+            + getNbViesPacman() : Integer
+            + getNbGommesPrises() : Integer
+            + getNbGommesTotal() : Integer
+            + getNbPacmanTouche() : Integer
             # actionsFinDeTour()
             # verifierFinDePartie() : Boolean
+            # determinerVainqueur() : String
         }
 
         abstract class Joueur <<abstract>>
         {
-            - m_nom : String
-            - m_position : Integer
-            - m_sommets_de_victoire : Integer[*]
-            - m_nb_murs_restants : Integer
-            - m_nb_murs_places : Integer
-            - m_nb_deplacements : Integer
-            + <<create>> Joueur(nom : String, position : Integer, victoire : Integer[*], nbMurs : Integer)
-            + deplacer(destination : Integer)
-            + utiliserMur()
+            - m_id : Integer
+            - m_position : Sommet
+            - m_nbMurs : Integer
+            - m_nbMursInitial : Integer
+            - m_nbDeplacements : Integer
+            - m_sommets_de_victoire : Sommet[*]
+            # <<create>> Joueur(id : Integer, position : Sommet, sommetsVictoire : Sommet[*], nbMurs : Integer)
+            + getId() : Integer
+            + getPosition() : Sommet
+            + getNbMurs() : Integer
+            + getNbMursPoses() : Integer
+            + getNbDeplacements() : Integer
+            + getSommetsVictoire() : Sommet[*]
+            + peutAller(g : Graphe, destination : Sommet) : Boolean
+            + irA(destination : Sommet)
             + peutPoserMur() : Boolean
+            + consommerMur()
             + aGagne() : Boolean
-            + getPosition() : Integer
-            + {abstract} estOrdinateur() : Boolean
+            + {abstract} getNom() : String
         }
 
         class JoueurHumain extends Joueur
         {
-            + <<create>> JoueurHumain(nom : String, position : Integer, victoire : Integer[*], nbMurs : Integer)
+            - m_nom : String
+            + <<create>> JoueurHumain(id : Integer, nom : String, position : Sommet, victoire : Sommet[*], nbMurs : Integer)
+            + getNom() : String
             + estOrdinateur() : Boolean
         }
 
         class JoueurOrdinateur extends Joueur
         {
-            + <<create>> JoueurOrdinateur(nom : String, position : Integer, victoire : Integer[*], nbMurs : Integer, strategie : StrategieOrdinateur)
+            - m_nom : String
+            - m_strategie : StrategieOrdinateur
+            + <<create>> JoueurOrdinateur(id : Integer, nom : String, position : Sommet, victoire : Sommet[*], nbMurs : Integer, strategie : StrategieOrdinateur)
+            + getNom() : String
             + estOrdinateur() : Boolean
             + jouer(partie : Partie)
         }
@@ -132,18 +171,45 @@ package model
         class StrategieAleatoire implements StrategieOrdinateur
         {
             + jouer(partie : Partie, joueur : Joueur)
+            # poserMurAleatoire(partie : Partie) : Boolean
+            # deplacerAleatoirement(partie : Partie, joueur : Joueur)
+            # distanceVersVictoire(partie : Partie, joueur : Joueur, depuis : Sommet) : Integer
+        }
+
+        class StrategieVersAvant extends StrategieAleatoire
+        {
+            + jouer(partie : Partie, joueur : Joueur)
+            # deplacerVersAvant(partie : Partie, joueur : Joueur)
+        }
+
+        class StrategiePlusCourtChemin extends StrategieVersAvant
+        {
+            + jouer(partie : Partie, joueur : Joueur)
+        }
+
+        class StrategieFantome implements StrategieOrdinateur
+        {
+            + jouer(partie : Partie, joueur : Joueur)
         }
 
         class Plateau
         {
+            - m_parametres : Parametres
+            - m_graphe : Graphe
             - m_taille : Integer
-            - m_mur_horizontal : Boolean[*]
-            - m_mur_vertical : Boolean[*]
+            - m_murHorizontal : Boolean[*]
+            - m_murVretical : Boolean[*]
             + <<create>> Plateau(parametres : Parametres)
-            + getGraphe() : Graphe
+            + getM_graphe() : Graphe
+            + getTaille() : Integer
             + sommet(ligne : Integer, colonne : Integer) : Sommet
-            + poserMur(ligne : Integer, colonne : Integer, horizontal : Boolean) : Boolean
-            + estMurPresent(ligne : Integer, colonne : Integer, horizontal : Boolean) : Boolean
+            + ligne(s : Sommet) : Integer
+            + colonne(s : Sommet) : Integer
+            + sommetRelatif(s : Sommet, dl : Integer, dc : Integer) : Sommet
+            + murPresent(l : Integer, c : Integer) : Boolean
+            + murHorizontalPresent(l : Integer, c : Integer) : Boolean
+            + murVerticalPresent(l : Integer, c : Integer) : Boolean
+            + poserMur(l : Integer, c : Integer, horizontal : Boolean, valide : Predicate<Graphe>) : Boolean
         }
     }
 }
@@ -154,13 +220,26 @@ package view
     {
         class EcranMainMenu extends JFrame
         {
+            - m_panneau_accueil : JPanel
             + <<create>> EcranMainMenu(controller : QuoridorController)
             + changeEcran(ecran_panel : JPanel)
+            + afficherAccueil()
         }
 
         class EcranSettings extends JPanel
         {
             + <<create>> EcranSettings(controller : QuoridorController)
+        }
+
+        class EcranPlacementMurs extends JPanel
+        {
+            - m_apercu : PartiePacman
+            + <<create>> EcranPlacementMurs(controller : QuoridorController, parametres : Parametres)
+        }
+
+        class EcranFinDePartie extends JPanel
+        {
+            + <<create>> EcranFinDePartie(controller : QuoridorController, vainqueur : String, partie : Partie)
         }
 
         abstract class EcranDeJeu <<abstract>> extends JPanel
@@ -171,6 +250,10 @@ package view
             + murPose(ligne : Integer, colonne : Integer, horizontal : Boolean)
             + joueurActifChange(idJoueur : Integer)
             + partieTerminee(vainqueur : String)
+            # dessinerPion(position : Sommet, couleur : Color)
+            # dessinerPastille(position : Sommet, couleur : Color)
+            # ecrireTexte(texte : String, x : Integer, y : Integer)
+            # dessinerInfosSupplementaires(x : Integer, y : Integer)
             # {abstract} dessinerPions()
         }
 
@@ -184,6 +267,7 @@ package view
         {
             + <<create>> EcranPacman(controller : QuoridorController)
             # dessinerPions()
+            # dessinerInfosSupplementaires(x : Integer, y : Integer)
         }
     }
 }
@@ -198,6 +282,7 @@ package utils
             + <<create>> Sommet(id : Integer)
             + getId() : Integer
             + equals(o : Object) : Boolean
+            + hashCode() : Integer
         }
 
         class Arete
@@ -233,24 +318,30 @@ Main .> QuoridorController : <<Instantiate>>
 Main .> EcranMainMenu : <<Instantiate>>
 
 ' --- Contrôleur ---
-QuoridorController "1" o--> "0..1\n- m_partie" Partie : modifie >
+QuoridorController "1" o--> "0..1\n- m_partie" Partie : pilote >
 QuoridorController "1" o--> "1\n- m_fenetre" EcranMainMenu : choisit l'écran de >
+QuoridorController ..|> QuoridorObserver : déclenche le tour de l'ordinateur
 QuoridorController .> PartieQuoridor : <<Instantiate>>
 QuoridorController .> PartiePacman : <<Instantiate>>
+QuoridorController .> EcranPlacementMurs : <<Instantiate>>
+QuoridorController .> EcranFinDePartie : <<Instantiate>>
 
 ' --- Modèle ---
 Parametres "*" o--> "1\n- m_mode_de_jeu" ModeDeJeu : utilise >
 Partie "*" o--> "1\n- m_parametres" Parametres : est configurée par >
 Partie "1" *--> "1\n- m_plateau" Plateau : possède >
-Partie "1" *--> "2..4\n- m_joueurs" Joueur : fait jouer >
+Partie "1" *--> "1..4\n- m_joueurs" Joueur : fait jouer >
 Partie "1" o--> "*\n- m_observers" QuoridorObserver : notifie >
 JoueurOrdinateur "*" o--> "1\n- m_strategie" StrategieOrdinateur : choisit son coup avec >
 Plateau "1" *--> "1\n- m_graphe" Graphe : représente les cases avec >
+StrategieFantome .> PartiePacman : connaît la position de Pacman >
 
 ' --- Vue ---
-EcranMainMenu "1" *--> "1\n- m_ecran_actuel" JPanel : affiche >
+EcranMainMenu "1" *--> "1\n- m_panneau_accueil / écran courant" JPanel : affiche >
 EcranMainMenu "*" o--> "1\n- m_controller" QuoridorController : appelle >
 EcranSettings "*" o--> "1\n- m_controller" QuoridorController : appelle >
+EcranPlacementMurs "*" o--> "1\n- m_controller" QuoridorController : appelle >
+EcranFinDePartie "*" o--> "1\n- controller" QuoridorController : appelle >
 EcranDeJeu "*" o--> "1\n- m_controller" QuoridorController : appelle >
 EcranDeJeu ..|> QuoridorObserver
 

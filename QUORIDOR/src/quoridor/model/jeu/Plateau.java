@@ -24,8 +24,36 @@ public class Plateau {
 
     public Graphe getM_graphe() { return m_graphe; }
 
+    public int getTaille() { return m_taille; }
+
     public Sommet sommet(int ligne, int colonne) {
         return new Sommet(ligne * m_taille + colonne);
+    }
+
+    public int ligne(Sommet s) { return s.getId() / m_taille; }
+
+    public int colonne(Sommet s) { return s.getId() % m_taille; }
+
+    /** Sommet décalé de (dl, dc) par rapport à s, ou null si hors plateau. */
+    public Sommet sommetRelatif(Sommet s, int dl, int dc) {
+        int l = ligne(s) + dl;
+        int c = colonne(s) + dc;
+        if (l < 0 || c < 0 || l >= m_taille || c >= m_taille) return null;
+        return sommet(l, c);
+    }
+
+    /** @return true si un mur (horizontal ou vertical) est ancré en (l, c). */
+    public boolean murPresent(int l, int c) {
+        if (l < 0 || c < 0 || l >= m_taille - 1 || c >= m_taille - 1) return false;
+        return m_murHorizontal[l][c] || m_murVretical[l][c];
+    }
+
+    public boolean murHorizontalPresent(int l, int c) {
+        return l >= 0 && c >= 0 && l < m_taille - 1 && c < m_taille - 1 && m_murHorizontal[l][c];
+    }
+
+    public boolean murVerticalPresent(int l, int c) {
+        return l >= 0 && c >= 0 && l < m_taille - 1 && c < m_taille - 1 && m_murVretical[l][c];
     }
 
     /**
