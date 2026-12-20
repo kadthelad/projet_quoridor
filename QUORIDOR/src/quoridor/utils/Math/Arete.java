@@ -1,5 +1,6 @@
 package quoridor.utils.Math;
 
+/** Arête non orientée entre deux sommets : un passage libre entre deux cases voisines. */
 public class Arete {
 
     private final Sommet a;
@@ -20,10 +21,20 @@ public class Arete {
         throw new IllegalArgumentException(s + " n'est pas une extrémité de " + this);
     }
 
-    /** Deux arêtes sont égales si elles relient les mêmes sommets, peu importe le sens. */
+    /** A-B et B-A sont la même arête. */
     @Override
     public boolean equals(Object o) {
         if (!(o instanceof Arete e)) return false;
         return (a.equals(e.a) && b.equals(e.b)) || (a.equals(e.b) && b.equals(e.a));
+    }
+
+    @Override
+    public int hashCode() {
+        return a.hashCode() + b.hashCode();
+    }
+
+    @Override
+    public String toString() {
+        return "Arete(" + a.getId() + " - " + b.getId() + ")";
     }
 }

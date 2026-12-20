@@ -1,44 +1,39 @@
 package quoridor.model.jeu;
 
+import quoridor.model.strategie.StrategieOrdinateur;
 import quoridor.utils.Math.Sommet;
 
-import java.util.List;
+import java.util.ArrayList;
 
-/** Joueur qui choisit lui-même son coup en déléguant à une StrategieOrdinateur (patron Stratégie). */
+/** Joueur qui délègue le choix de son coup à une StrategieOrdinateur (patron Stratégie). */
 public class JoueurOrdinateur extends Joueur {
 
     private String m_nom;
-    private List<Sommet> m_sommets_de_victoire;   // cases du bord opposé au départ
     private StrategieOrdinateur m_strategie;
 
-    public JoueurOrdinateur(int id, String nom, Sommet position, List<Sommet> victoire, int nbMurs,
+    public JoueurOrdinateur(int id, String nom, Sommet position, ArrayList<Sommet> victoire, int nbMurs,
                             StrategieOrdinateur strategie) {
-        super(id, position, nbMurs);
-        // TODO
+        super(id, position, victoire, nbMurs);
+        if (strategie == null) throw new IllegalArgumentException("Un ordinateur a besoin d'une stratégie");
+        m_strategie = strategie;
+        m_nom = nom;
     }
 
-    /** @return le nom du joueur */
     @Override
     public String getNom() {
-        // TODO
-        return null;
+        return m_nom;
     }
 
-    /** @return true si la position du joueur est une de ses cases de victoire */
     @Override
-    public boolean aGagne() {
-        // TODO
-        return false;
-    }
-
-    /** @return true : c'est un ordinateur */
     public boolean estOrdinateur() {
-        // TODO
-        return false;
+        return true;
     }
 
-    /** Joue un coup (déplacement ou mur) sur la partie, en demandant à la stratégie. */
+    public StrategieOrdinateur getStrategie() {
+        return m_strategie;
+    }
+
     public void jouer(Partie partie) {
-        // TODO
+        m_strategie.jouer(partie, this);
     }
 }
